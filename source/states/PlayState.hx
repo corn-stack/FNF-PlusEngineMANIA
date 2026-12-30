@@ -5907,9 +5907,9 @@ class PlayState extends MusicBeatState
 		FlxG.signals.preUpdate.remove(checkForResync);
 
 		#if mobile
-		MobileScaleMode.onGameSizeChanged.remove(resize);
-		#end
-
+        MobileScaleMode.onGameSizeChanged.remove(resize);
+        #end
+	
 		if (glRenderer != null)
 		{
 			FlxG.stage.removeChild(glRenderer);
