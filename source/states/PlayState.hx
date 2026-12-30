@@ -5904,22 +5904,21 @@ class PlayState extends MusicBeatState
 		shutdownThread = true;
 		FlxG.signals.preUpdate.remove(checkForResync);
 
+		shutdownThread = true;
+		FlxG.signals.preUpdate.remove(checkForResync);
+
 		#if mobile
-		MobileScaleMode.onGameSizeChanged.remove(relayoutHud);
+		MobileScaleMode.onGameSizeChanged.remove(resize);
 		#end
-		override public function destroy()
-{
-    if (glRenderer != null) // <-- ADD HERE
-    {
-        FlxG.stage.removeChild(glRenderer);
-        glRenderer = null;
-    }
 
-
+		if (glRenderer != null)
+		{
+			FlxG.stage.removeChild(glRenderer);
+			glRenderer = null;
+		}
 
 		super.destroy();
 	}
-
 	#if MODCHART_ALLOWED
 	function destroyModchartManager():Void
 	{
