@@ -5906,8 +5906,8 @@ class PlayState extends MusicBeatState
 		shutdownThread = true;
 		FlxG.signals.preUpdate.remove(checkForResync);
 
-		#if mobile
-        MobileScaleMode.onGameSizeChanged.remove(resize);
+		#if 
+		mobileMobileScaleMode.onGameSizeChanged.removeAll();
         #end
 	
 		if (glRenderer != null)
