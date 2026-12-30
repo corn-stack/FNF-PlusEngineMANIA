@@ -97,6 +97,8 @@ import crowplexus.hscript.Printer;
 **/
 class PlayState extends MusicBeatState
 {
+    public static var instance:PlayState;
+    public var glRenderer:backend.        CustomGLRenderer;
 	public static var STRUM_X = 42;
 	public static var STRUM_X_MIDDLESCROLL = -278;
 
@@ -411,6 +413,11 @@ class PlayState extends MusicBeatState
 
 	override public function create()
 	{
+	    // ... existing setup code ...
+    super.create();
+
+    glRenderer = new backend.CustomGLRenderer(); // <-- ADD HERE
+    FlxG.stage.addChildAt(glRenderer, 0);
 		gameplayStateGuard = new backend.GameplayStateGuard();
 		_lastLoadedModDirectory = Mods.currentModDirectory;
 		NoteSplash.clearCache();
@@ -5900,6 +5907,15 @@ class PlayState extends MusicBeatState
 		#if mobile
 		MobileScaleMode.onGameSizeChanged.remove(relayoutHud);
 		#end
+		override public function destroy()
+{
+    if (glRenderer != null) // <-- ADD HERE
+    {
+        FlxG.stage.removeChild(glRenderer);
+        glRenderer = null;
+    }
+
+
 
 		super.destroy();
 	}
