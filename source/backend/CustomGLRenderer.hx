@@ -46,6 +46,19 @@ class CustomGLRenderer extends Sprite
 		addEventListener(RenderEvent.RENDER_OPENGL, onRenderOpenGL);
 	}
 
+	private function getGL():OpenGLRenderContext
+	{
+		if (FlxG.stage == null || FlxG.stage.window == null || FlxG.stage.window.context == null)
+			return null;
+
+		var ctx = FlxG.stage.window.context;
+		return switch (ctx.type)
+		{
+			case OPENGL, OPENGLES, WEBGL: ctx.gl;
+			default: null;
+		};
+	}
+
 	private function initGL(gl:OpenGLRenderContext):Void
 	{
 		var vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
@@ -80,8 +93,7 @@ class CustomGLRenderer extends Sprite
 
 	private function onRenderOpenGL(event:RenderEvent):Void
 	{
-		if (FlxG.stage.context3D == null) return;
-		var gl:OpenGLRenderContext = FlxG.stage.context3D.gl;
+		var gl = getGL();
 		if (gl == null) return;
 
 		if (!initialized) initGL(gl);
@@ -114,9 +126,9 @@ class CustomGLRenderer extends Sprite
 	public function dispose():Void
 	{
 		removeEventListener(RenderEvent.RENDER_OPENGL, onRenderOpenGL);
-		if (FlxG.stage.context3D != null && FlxG.stage.context3D.gl != null)
+		var gl = getGL();
+		if (gl != null)
 		{
-			var gl = FlxG.stage.context3D.gl;
 			if (vbo != null) gl.deleteBuffer(vbo);
 			if (program != null) gl.deleteProgram(program);
 		}
