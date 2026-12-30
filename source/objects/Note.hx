@@ -814,9 +814,7 @@ class Note extends FlxSprite
 		#end
 	}
 
-	public function 
-	if (!isSustainNote) return;
-	clipToStrumNote(myStrum:StrumNote)
+	public function clipToStrumNote(myStrum:StrumNote)
 	{
 		var center:Float = myStrum.y + offsetY + myStrum.height / 2;
 		if ((mustPress || !ignoreNote) && (wasGoodHit || (prevNote.wasGoodHit && !canBeHit)))
