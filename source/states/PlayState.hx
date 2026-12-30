@@ -97,7 +97,6 @@ import crowplexus.hscript.Printer;
 **/
 class PlayState extends MusicBeatState
 {
-    public static var instance:PlayState;
     public var glRenderer:backend.        CustomGLRenderer;
 	public static var STRUM_X = 42;
 	public static var STRUM_X_MIDDLESCROLL = -278;
