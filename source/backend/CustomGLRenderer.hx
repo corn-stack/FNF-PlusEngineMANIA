@@ -1,21 +1,20 @@
 package backend;
 
-import openfl.display.OpenGLView;
-import openfl.events.Event;
-import openfl.geom.Rectangle;
+import openfl.display.Sprite;
+import openfl.events.RenderEvent;
 import lime.graphics.OpenGLRenderContext;
 import lime.graphics.opengl.GLProgram;
 import lime.graphics.opengl.GLBuffer;
 import lime.utils.Float32Array;
 import flixel.FlxG;
 
-class CustomGLRenderer extends OpenGLView
+class CustomGLRenderer extends Sprite
 {
 	private var program:GLProgram;
 	private var vbo:GLBuffer;
 	private var initialized:Bool = false;
+	private var elapsedTime:Float = 0.0;
 
-	// Lightweight GLSL ES 1.00 / Desktop GL 1.20 compatible shaders
 	private static inline var VERTEX_SHADER:String = "
 		attribute vec2 aPosition;
 		attribute vec2 aTexCoord;
@@ -37,15 +36,14 @@ class CustomGLRenderer extends OpenGLView
 		}
 	";
 
-	private var elapsedTime:Float = 0.0;
-
 	public function new()
 	{
 		super();
-		if (OpenGLView.isSupported)
-		{
-			this.render = onRender;
-		}
+		graphics.beginFill(0x000000, 0.001);
+		graphics.drawRect(0, 0, 1, 1);
+		graphics.endFill();
+
+		addEventListener(RenderEvent.RENDER_OPENGL, onRenderOpenGL);
 	}
 
 	private function initGL(gl:OpenGLRenderContext):Void
@@ -58,7 +56,6 @@ class CustomGLRenderer extends OpenGLView
 		gl.attachShader(program, fs);
 		gl.linkProgram(program);
 
-		// Fullscreen quad: X, Y, U, V
 		var vertices = new Float32Array([
 			-1.0, -1.0,  0.0, 0.0,
 			 1.0, -1.0,  1.0, 0.0,
@@ -81,8 +78,9 @@ class CustomGLRenderer extends OpenGLView
 		return shader;
 	}
 
-	private function onRender(rect:Rectangle):Void
+	private function onRenderOpenGL(event:RenderEvent):Void
 	{
+		if (FlxG.stage.context3D == null) return;
 		var gl:OpenGLRenderContext = FlxG.stage.context3D.gl;
 		if (gl == null) return;
 
@@ -90,7 +88,6 @@ class CustomGLRenderer extends OpenGLView
 
 		elapsedTime += FlxG.elapsed;
 
-		// Save/reset blend state so Flixel sprites drawn after this don't break
 		gl.useProgram(program);
 		gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
 
@@ -100,7 +97,6 @@ class CustomGLRenderer extends OpenGLView
 
 		gl.uniform1f(timeLoc, elapsedTime);
 
-		// Stride = 4 floats * 4 bytes = 16 bytes
 		gl.enableVertexAttribArray(posLoc);
 		gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 16, 0);
 
@@ -109,10 +105,20 @@ class CustomGLRenderer extends OpenGLView
 
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-		// Cleanup state for OpenFL/Flixel's next draw batch
 		gl.disableVertexAttribArray(posLoc);
 		gl.disableVertexAttribArray(uvLoc);
 		gl.bindBuffer(gl.ARRAY_BUFFER, null);
 		gl.useProgram(null);
+	}
+
+	public function dispose():Void
+	{
+		removeEventListener(RenderEvent.RENDER_OPENGL, onRenderOpenGL);
+		if (FlxG.stage.context3D != null && FlxG.stage.context3D.gl != null)
+		{
+			var gl = FlxG.stage.context3D.gl;
+			if (vbo != null) gl.deleteBuffer(vbo);
+			if (program != null) gl.deleteProgram(program);
+		}
 	}
 }
