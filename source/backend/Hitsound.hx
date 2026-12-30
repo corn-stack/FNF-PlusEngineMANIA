@@ -55,7 +55,7 @@ class Hitsound
 	public static function playKey():Void
 	{
 		if (ClientPrefs.data.hitsoundEnabled && ClientPrefs.data.hitsoundMode == 'Keys')
-			playPooled('hitsound', ClientPrefs.data.hitsoundVolume);
+			playPooled('hitsound');
 	}
 
 	public static function playNote(note:Note):Void
